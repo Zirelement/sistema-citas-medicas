@@ -1,0 +1,162 @@
+<%@ page import="entidades.Cita" %>
+
+<form action="${pageContext.request.contextPath}/cita" method="post" class="row g-3">
+  <input type="hidden" name="action" value="${isEdit ? 'update' : 'insert'}"/>
+  <c:if test="${isEdit}">
+    <input type="hidden" name="id" value="${cita.idCita}"/>
+  </c:if>
+
+  <div class="col-md-6">
+    <label class="form-label">Paciente</label>
+    <select name="idPaciente" class="form-select" required>
+      <option value="">-- Seleccione paciente --</option>
+      <c:forEach items="${pacientes}" var="p">
+        <option value="${p.idPaciente}"
+          <c:if test="${isEdit && p.idPaciente == cita.idPaciente}">selected</c:if>>
+          ${p.nombres} ${p.apellidos} (DNI ${p.dni})
+        </option>
+      </c:forEach>
+    </select>
+  </div>
+
+ 
+  <c:choose>
+    <c:when test="${isEdit == false || isEdit == null}">
+      <!-- Para NUEVA cita: Mostrar ESPECIALIDAD -->
+      <div class="col-md-6">
+        <label class="form-label">Especialidad</label>
+        <select name="idEspecialidad" class="form-select" required>
+          <option value="">-- Seleccione especialidad --</option>
+          <c:forEach items="${especialidades}" var="e">
+            <option value="${e.idEspecialidad}">
+              ${e.nombre}
+            </option>
+          </c:forEach>
+        </select>
+        <div class="form-text">Seleccione la especialidad médica requerida</div>
+      </div>
+    </c:when>
+    <c:otherwise>
+ 
+      <div class="col-md-6">
+        <label class="form-label">Médico</label>
+        <select name="idMedico" class="form-select" required>
+          <option value="">-- Seleccione médico --</option>
+          <c:forEach items="${medicos}" var="m">
+            <option value="${m.idMedico}"
+              <c:if test="${isEdit && m.idMedico == cita.idMedico}">selected</c:if>>
+              ${m.nombres} ${m.apellidos}
+              <c:if test="${not empty especialidades}">
+                (
+                  <c:forEach items="${especialidades}" var="e">
+                    <c:if test="${e.idEspecialidad == m.idEspecialidad}">${e.nombre}</c:if>
+                  </c:forEach>
+                )
+              </c:if>
+            </option>
+          </c:forEach>
+        </select>
+      </div>
+    </c:otherwise>
+  </c:choose>
+
+ 
+  <div class="col-md-3">
+    <label class="form-label">Fecha</label>
+    <input type="date" name="fecha" class="form-control" required
+           value="${isEdit ? cita.fecha : ''}">
+    <div class="form-text">Seleccione la fecha de la cita</div>
+  </div>
+  
+  <div class="col-md-3">
+    <label class="form-label">Hora</label>
+    <input type="time" name="hora" class="form-control" required 
+           step="1800" min="08:00" max="18:00"
+           value="${isEdit ? cita.hora : ''}">
+    <div class="form-text">8:00 AM - 6:00 PM (cada 30 min)</div>
+  </div>
+
+ 
+  <div class="col-md-6">
+    <label class="form-label">Estado</label>
+    <c:choose>
+      <c:when test="${isEdit == false || isEdit == null}">
+        <input type="hidden" name="estado" value="PROGRAMADA"/>
+        <input type="text" class="form-control" value="PROGRAMADA" disabled>
+        <div class="form-text">Las nuevas citas se registran como <b>PROGRAMADA</b>.</div>
+      </c:when>
+      <c:otherwise>
+        <c:set var="rolUp" value="${sessionScope.rol!=null ? sessionScope.rol : ''}"/>
+        <c:choose>
+          <c:when test="${rolUp == 'MEDICO'}">
+            <select name="estado" class="form-select">
+              <c:set var="est" value="${cita.estado}"/>
+              <option value="PROGRAMADA" ${est=='PROGRAMADA' ? 'selected':''}>PROGRAMADA</option>
+              <option value="REPROGRAMADA" ${est=='REPROGRAMADA' ? 'selected':''}>REPROGRAMADA</option>
+              <option value="ATENDIDA" ${est=='ATENDIDA' ? 'selected':''}>ATENDIDA</option>
+              <option value="CANCELADA" ${est=='CANCELADA' ? 'selected':''}>CANCELADA</option>
+            </select>
+          </c:when>
+          <c:otherwise>
+            <input type="hidden" name="estado" value="${cita.estado}">
+            <input type="text" class="form-control" value="${cita.estado}" disabled>
+            <div class="form-text">Solo el médico puede cambiar el estado.</div>
+          </c:otherwise>
+        </c:choose>
+      </c:otherwise>
+    </c:choose>
+  </div>
+
+  
+  <div class="col-12">
+    <label class="form-label">Motivo de la consulta</label>
+    <textarea name="motivo" class="form-control" rows="3" maxlength="500"
+              placeholder="Describa el motivo de la cita (máximo 500 caracteres)">${isEdit ? cita.motivo : ''}</textarea>
+    <div class="form-text">
+      <span id="motivoCount">0</span>/500 caracteres
+    </div>
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">
+      <i class="bi bi-save"></i> Guardar Cita
+    </button>
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/cita?accion=listar">
+      <i class="bi bi-x-circle"></i> Cancelar
+    </a>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Contador de caracteres para el motivo
+    const motivoTextarea = document.querySelector('textarea[name="motivo"]');
+    const motivoCount = document.getElementById('motivoCount');
+    
+    if (motivoTextarea && motivoCount) {
+        function updateCount() {
+            const count = motivoTextarea.value.length;
+            motivoCount.textContent = count;
+            if (count > 450) {
+                motivoCount.style.color = 'red';
+            } else if (count > 400) {
+                motivoCount.style.color = 'orange';
+            } else {
+                motivoCount.style.color = 'green';
+            }
+        }
+        updateCount();
+        motivoTextarea.addEventListener('input', updateCount);
+    }
+    
+    // Debug información
+    console.log('Cargando formulario...');
+    console.log('Es edición?:', '${isEdit}');
+    console.log('Pacientes disponibles:', document.querySelectorAll('select[name="idPaciente"] option').length - 1);
+    const espSelect = document.querySelector('select[name="idEspecialidad"]');
+    const medSelect = document.querySelector('select[name="idMedico"]');
+    console.log('Especialidades:', espSelect ? espSelect.options.length - 1 : 'No disponible');
+    console.log('Médicos:', medSelect ? medSelect.options.length - 1 : 'No disponible');
+});
+</script>
+

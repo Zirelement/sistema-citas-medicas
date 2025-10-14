@@ -1,0 +1,14 @@
+<form action="${pageContext.request.contextPath}/especialidad" method="post" class="row g-3">
+  <input type="hidden" name="action" value="${isEdit ? 'update' : 'insert'}"/>
+  <c:if test="${isEdit}"><input type="hidden" name="id" value="${esp.idEspecialidad}"/></c:if>
+
+  <div class="col-md-6">
+    <label class="form-label">Nombre</label>
+    <input name="nombre" class="form-control" required value="${isEdit ? esp.nombre : ''}">
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar</button>
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/especialidad?accion=listar">Cancelar</a>
+  </div>
+</form>

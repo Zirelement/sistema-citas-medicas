@@ -1,0 +1,30 @@
+<form action="${pageContext.request.contextPath}/paciente" method="post" class="row g-3">
+  <input type="hidden" name="action" value="${isEdit ? 'update' : 'insert'}"/>
+  <c:if test="${isEdit}"><input type="hidden" name="id" value="${paciente.idPaciente}"/></c:if>
+
+  <div class="col-md-3">
+    <label class="form-label">DNI</label>
+    <input name="dni" class="form-control" required value="${isEdit ? paciente.dni : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Nombres</label>
+    <input name="nombres" class="form-control" required value="${isEdit ? paciente.nombres : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Apellidos</label>
+    <input name="apellidos" class="form-control" required value="${isEdit ? paciente.apellidos : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Correo</label>
+    <input name="correo" type="email" class="form-control" value="${isEdit ? paciente.correo : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Teléfono</label>
+    <input name="telefono" class="form-control" value="${isEdit ? paciente.telefono : ''}">
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar</button>
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/paciente?accion=listar">Cancelar</a>
+  </div>
+</form>

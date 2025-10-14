@@ -1,0 +1,43 @@
+<form action="${pageContext.request.contextPath}/medico" method="post" class="row g-3">
+  <input type="hidden" name="action" value="${isEdit ? 'update' : 'insert'}"/>
+  <c:if test="${isEdit}"><input type="hidden" name="id" value="${medico.idMedico}"/></c:if>
+
+  <div class="col-md-3">
+    <label class="form-label">DNI</label>
+    <input name="dni" class="form-control" required value="${isEdit ? medico.dni : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Nombres</label>
+    <input name="nombres" class="form-control" required value="${isEdit ? medico.nombres : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Apellidos</label>
+    <input name="apellidos" class="form-control" required value="${isEdit ? medico.apellidos : ''}">
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label">Especialidad</label>
+    <select name="idEspecialidad" class="form-select" required>
+      <option value="">-- Seleccione --</option>
+      <c:forEach items="${especialidades}" var="e">
+        <option value="${e.idEspecialidad}" <c:if test="${isEdit && medico.idEspecialidad==e.idEspecialidad}">selected</c:if>>
+          ${e.nombre}
+        </option>
+      </c:forEach>
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label">Correo</label>
+    <input name="correo" type="email" class="form-control" value="${isEdit ? medico.correo : ''}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Teléfono</label>
+    <input name="telefono" class="form-control" value="${isEdit ? medico.telefono : ''}">
+  </div>
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Guardar</button>
+    <a class="btn btn-secondary" href="${pageContext.request.contextPath}/medico?accion=listar">Cancelar</a>
+  </div>
+</form>
